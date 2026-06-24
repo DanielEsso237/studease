@@ -10,20 +10,30 @@ class GoogleLoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 45,
+      height: 50,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
           ),
+          side: BorderSide(color: Colors.grey.shade300, width: 1.5),
+          backgroundColor: Colors.white,
+          elevation: 0,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SvgPicture.asset("assets/images/google.svg", height: 20),
-            const SizedBox(width: 10),
-            const Text("Continuer avec Google"),
+            const SizedBox(width: 12),
+            Text(
+              "Continuer avec Google",
+              style: TextStyle(
+                fontSize: 15,
+                color: Colors.grey.shade700,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
