@@ -15,8 +15,13 @@ class ChatInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: const Color(0xFFDDE6FF), width: 1.5),
+        ),
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
@@ -30,8 +35,8 @@ class ChatInput extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(
-                        width: 12,
-                        height: 12,
+                        width: 11,
+                        height: 11,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.orange.shade600,
@@ -49,33 +54,80 @@ class ChatInput extends StatelessWidget {
                   ),
                 ),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: controller,
-                      enabled: isReady,
-                      minLines: 1,
-                      maxLines: 5,
-                      decoration: InputDecoration(
-                        hintText: isReady
-                            ? "Demander à Studease"
-                            : "Démarrage du système…",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F8FF),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isReady
+                              ? const Color(0xFFDDE6FF)
+                              : Colors.grey.shade200,
+                          width: 1.5,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
+                      ),
+                      child: TextField(
+                        controller: controller,
+                        enabled: isReady,
+                        minLines: 1,
+                        maxLines: 5,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Color(0xFF1a1a2e),
+                        ),
+                        decoration: InputDecoration(
+                          hintText: isReady
+                              ? "Demander à Studease…"
+                              : "Démarrage du système…",
+                          hintStyle: TextStyle(
+                            color: Colors.grey.shade400,
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 11,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  IconButton(
-                    onPressed: isReady ? onSend : null,
-                    icon: Icon(
-                      Icons.send,
-                      color: isReady ? null : Colors.grey.shade400,
+                  GestureDetector(
+                    onTap: isReady ? onSend : null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: isReady
+                            ? const LinearGradient(
+                                colors: [Color(0xFF1a6fff), Color(0xFF0d47d9)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
+                        color: isReady ? null : Colors.grey.shade300,
+                        shape: BoxShape.circle,
+                        boxShadow: isReady
+                            ? [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF1a6fff,
+                                  ).withOpacity(0.35),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ]
+                            : [],
+                      ),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
