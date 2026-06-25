@@ -429,6 +429,7 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      backgroundColor: const Color(0xFFF8FAFF),
       appBar: ChatAppBar(onMenuPressed: _toggleSidebar),
       body: Stack(
         children: [
