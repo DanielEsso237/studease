@@ -17,8 +17,37 @@ class _AccountPageState extends State<AccountPage> {
   String _name = '';
   String _email = '';
   String _createdAt = '';
+  int _conversationCount = 0;
   bool _isLoading = true;
   bool _isDark = false;
+
+  static const List<Color> _avatarColors = [
+    Color(0xFF1a6fff),
+    Color(0xFF0d9488),
+    Color(0xFFea580c),
+    Color(0xFF7c3aed),
+    Color(0xFFdb2777),
+    Color(0xFF16a34a),
+    Color(0xFFca8a04),
+    Color(0xFF0891b2),
+  ];
+
+  Color get _headerColor {
+    if (_name.isEmpty) return const Color(0xFF6b7280);
+    return _avatarColors[_name.codeUnitAt(0) % _avatarColors.length];
+  }
+
+  Color get _headerColorDark {
+    final base = _headerColor;
+    return Color.fromARGB(
+      255,
+      (base.red * 0.75).round(),
+      (base.green * 0.75).round(),
+      (base.blue * 0.75).round(),
+    );
+  }
+
+  String get _initiale => _name.isNotEmpty ? _name[0].toUpperCase() : '?';
 
   @override
   void initState() {
@@ -46,26 +75,13 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
-  String get _initiale => _name.isNotEmpty ? _name[0].toUpperCase() : '?';
-
-  Color _avatarColor() {
-    final colors = [
-      Colors.indigo,
-      Colors.teal,
-      Colors.orange,
-      Colors.purple,
-      Colors.pink,
-      Colors.green,
-    ];
-    if (_name.isEmpty) return Colors.grey;
-    return colors[_name.codeUnitAt(0) % colors.length];
-  }
-
   void _showSnackBar(String message, {bool isError = true}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
         backgroundColor: isError ? Colors.red.shade700 : Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -75,11 +91,25 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Modifier le nom"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          "Modifier le nom",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: "Nouveau nom"),
           autofocus: true,
+          decoration: InputDecoration(
+            labelText: "Nouveau nom",
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFF1a6fff),
+                width: 1.8,
+              ),
+            ),
+          ),
         ),
         actions: [
           TextButton(
@@ -105,7 +135,13 @@ class _AccountPageState extends State<AccountPage> {
                 _showSnackBar(AppMessages.accountNameError);
               }
             },
-            child: const Text("Enregistrer"),
+            child: const Text(
+              "Enregistrer",
+              style: TextStyle(
+                color: Color(0xFF1a6fff),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
@@ -124,52 +160,35 @@ class _AccountPageState extends State<AccountPage> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text("Changer le mot de passe"),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            "Changer le mot de passe",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: currentCtrl,
-                obscureText: obscureCurrent,
-                decoration: InputDecoration(
-                  labelText: "Mot de passe actuel",
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscureCurrent ? Icons.visibility_off : Icons.visibility,
-                    ),
-                    onPressed: () =>
-                        setLocal(() => obscureCurrent = !obscureCurrent),
-                  ),
-                ),
+              _pwField(
+                ctrl: currentCtrl,
+                label: "Mot de passe actuel",
+                obscure: obscureCurrent,
+                toggle: () => setLocal(() => obscureCurrent = !obscureCurrent),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: newCtrl,
-                obscureText: obscureNew,
-                decoration: InputDecoration(
-                  labelText: "Nouveau mot de passe",
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscureNew ? Icons.visibility_off : Icons.visibility,
-                    ),
-                    onPressed: () => setLocal(() => obscureNew = !obscureNew),
-                  ),
-                ),
+              _pwField(
+                ctrl: newCtrl,
+                label: "Nouveau mot de passe",
+                obscure: obscureNew,
+                toggle: () => setLocal(() => obscureNew = !obscureNew),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: confirmCtrl,
-                obscureText: obscureConfirm,
-                decoration: InputDecoration(
-                  labelText: "Confirmer le mot de passe",
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                    ),
-                    onPressed: () =>
-                        setLocal(() => obscureConfirm = !obscureConfirm),
-                  ),
-                ),
+              _pwField(
+                ctrl: confirmCtrl,
+                label: "Confirmer le mot de passe",
+                obscure: obscureConfirm,
+                toggle: () => setLocal(() => obscureConfirm = !obscureConfirm),
               ),
             ],
           ),
@@ -196,11 +215,16 @@ class _AccountPageState extends State<AccountPage> {
                     isError: false,
                   );
                 } else {
-                  final friendly = _friendlyPasswordError(error);
-                  _showSnackBar(friendly);
+                  _showSnackBar(_friendlyPasswordError(error));
                 }
               },
-              child: const Text("Enregistrer"),
+              child: const Text(
+                "Enregistrer",
+                style: TextStyle(
+                  color: Color(0xFF1a6fff),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -208,17 +232,40 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
+  Widget _pwField({
+    required TextEditingController ctrl,
+    required String label,
+    required bool obscure,
+    required VoidCallback toggle,
+  }) {
+    return TextField(
+      controller: ctrl,
+      obscureText: obscure,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Color(0xFF1a6fff), width: 1.8),
+        ),
+        suffixIcon: IconButton(
+          icon: Icon(
+            obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          ),
+          onPressed: toggle,
+        ),
+      ),
+    );
+  }
+
   String _friendlyPasswordError(String raw) {
     final lower = raw.toLowerCase();
-    if (lower.contains('actuel') || lower.contains('incorrect')) {
+    if (lower.contains('actuel') || lower.contains('incorrect'))
       return AppMessages.accountPasswordWrong;
-    }
-    if (lower.contains('différent') || lower.contains('different')) {
+    if (lower.contains('différent') || lower.contains('different'))
       return AppMessages.accountPasswordSame;
-    }
-    if (lower.contains('6') || lower.contains('caractère')) {
+    if (lower.contains('6') || lower.contains('caractère'))
       return AppMessages.accountPasswordTooShort;
-    }
     return raw;
   }
 
@@ -226,7 +273,11 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Effacer toutes les discussions"),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          "Effacer toutes les discussions",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
         content: const Text(
           "Cette action supprimera définitivement toutes tes conversations. Elle est irréversible.",
           style: TextStyle(height: 1.5),
@@ -253,7 +304,7 @@ class _AccountPageState extends State<AccountPage> {
             },
             child: const Text(
               "Tout supprimer",
-              style: TextStyle(color: Colors.red),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -269,27 +320,50 @@ class _AccountPageState extends State<AccountPage> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text("Supprimer le compte"),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            "Supprimer le compte",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                "Cette action est irréversible. Toutes tes conversations seront supprimées.",
-                style: TextStyle(color: Colors.red),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1F2),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFFCDD2)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.red,
+                      size: 18,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "Action irréversible. Toutes tes conversations seront supprimées.",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.red,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: controller,
-                obscureText: obscure,
-                decoration: InputDecoration(
-                  labelText: "Confirme ton mot de passe",
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscure ? Icons.visibility_off : Icons.visibility,
-                    ),
-                    onPressed: () => setLocal(() => obscure = !obscure),
-                  ),
-                ),
+              _pwField(
+                ctrl: controller,
+                label: "Confirme ton mot de passe",
+                obscure: obscure,
+                toggle: () => setLocal(() => obscure = !obscure),
               ),
             ],
           ),
@@ -321,7 +395,10 @@ class _AccountPageState extends State<AccountPage> {
               },
               child: const Text(
                 "Supprimer",
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -339,8 +416,8 @@ class _AccountPageState extends State<AccountPage> {
           child: Text(
             title.toUpperCase(),
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
               color: Colors.grey.shade500,
               letterSpacing: 1,
             ),
@@ -370,13 +447,26 @@ class _AccountPageState extends State<AccountPage> {
     VoidCallback? onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: iconColor ?? Colors.black87, size: 22),
-      title: Text(label, style: TextStyle(color: labelColor ?? Colors.black87)),
+      leading: Icon(
+        icon,
+        color: iconColor ?? const Color(0xFF374151),
+        size: 22,
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: labelColor ?? const Color(0xFF1a1a2e),
+          fontSize: 15,
+        ),
+      ),
       trailing:
           trailingWidget ??
           (trailing != null
-              ? Text(trailing, style: TextStyle(color: Colors.grey.shade500))
-              : const Icon(Icons.chevron_right, color: Colors.grey)),
+              ? Text(
+                  trailing,
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                )
+              : const Icon(Icons.chevron_right, color: Color(0xFF9ca3af))),
       onTap: onTap,
     );
   }
@@ -384,127 +474,261 @@ class _AccountPageState extends State<AccountPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Mon compte"),
-        centerTitle: true,
-        elevation: 1,
-      ),
+      backgroundColor: const Color(0xFFF8FAFF),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF1a6fff),
+                strokeWidth: 2.5,
+              ),
+            )
+          : Column(
               children: [
-                const SizedBox(height: 32),
-                Center(
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundColor: _avatarColor(),
+                _buildHeader(),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      _buildSection("Profil", [
+                        _buildTile(
+                          icon: Icons.edit_outlined,
+                          label: "Modifier le nom",
+                          onTap: _showEditNameDialog,
+                        ),
+                        _buildTile(
+                          icon: Icons.lock_outline,
+                          label: "Changer le mot de passe",
+                          onTap: _showChangePasswordDialog,
+                        ),
+                      ]),
+                      _buildSection("Préférences", [
+                        _buildTile(
+                          icon: Icons.dark_mode_outlined,
+                          label: "Thème sombre",
+                          trailingWidget: Switch(
+                            value: _isDark,
+                            activeColor: const Color(0xFF1a6fff),
+                            onChanged: (val) {
+                              setState(() => _isDark = val);
+                              StudEaseApp.of(context)?.setThemeMode(
+                                val ? ThemeMode.dark : ThemeMode.light,
+                              );
+                            },
+                          ),
+                        ),
+                      ]),
+                      _buildSection("Gestion des données", [
+                        _buildTile(
+                          icon: Icons.delete_sweep_outlined,
+                          label: "Effacer toutes les discussions",
+                          iconColor: Colors.orange.shade700,
+                          labelColor: Colors.orange.shade700,
+                          trailingWidget: Icon(
+                            Icons.chevron_right,
+                            color: Colors.orange.shade700,
+                          ),
+                          onTap: _showDeleteAllConversationsDialog,
+                        ),
+                      ]),
+                      _buildSection("À propos", [
+                        _buildTile(
+                          icon: Icons.info_outline,
+                          label: "Version",
+                          trailing: "1.0.0 (test)",
+                        ),
+                        _buildTile(
+                          icon: Icons.language,
+                          label: "Site de la faculté",
+                          onTap: () async {
+                            final url = Uri.parse(
+                              'https://www.univ-ebolowa.cm',
+                            );
+                            if (await canLaunchUrl(url)) launchUrl(url);
+                          },
+                        ),
+                      ]),
+                      _buildSection("Supprimer mon compte", [
+                        _buildTile(
+                          icon: Icons.delete_forever_outlined,
+                          label: "Supprimer mon compte",
+                          iconColor: Colors.red,
+                          labelColor: Colors.red,
+                          trailingWidget: const Icon(
+                            Icons.chevron_right,
+                            color: Colors.red,
+                          ),
+                          onTap: _showDeleteAccountDialog,
+                        ),
+                      ]),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [_headerColor, _headerColorDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // AppBar row
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const Expanded(
                     child: Text(
-                      _initiale,
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
+                      "Mon compte",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
                         color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    _name,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Center(
-                  child: Text(
-                    _email,
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Center(
-                  child: Text(
-                    "Membre depuis le $_createdAt",
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-                  ),
-                ),
-                _buildSection("Profil", [
-                  _buildTile(
-                    icon: Icons.edit_outlined,
-                    label: "Modifier le nom",
-                    onTap: _showEditNameDialog,
-                  ),
-                  _buildTile(
-                    icon: Icons.lock_outline,
-                    label: "Changer le mot de passe",
-                    onTap: _showChangePasswordDialog,
-                  ),
-                ]),
-                _buildSection("Préférences", [
-                  _buildTile(
-                    icon: Icons.dark_mode_outlined,
-                    label: "Thème sombre",
-                    trailingWidget: Switch(
-                      value: _isDark,
-                      onChanged: (val) {
-                        setState(() => _isDark = val);
-                        StudEaseApp.of(
-                          context,
-                        )?.setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
-                      },
-                    ),
-                    onTap: null,
-                  ),
-                ]),
-                _buildSection("Gestion des données", [
-                  _buildTile(
-                    icon: Icons.delete_sweep_outlined,
-                    label: "Effacer toutes les discussions",
-                    iconColor: Colors.orange.shade700,
-                    labelColor: Colors.orange.shade700,
-                    trailingWidget: Icon(
-                      Icons.chevron_right,
-                      color: Colors.orange.shade700,
-                    ),
-                    onTap: _showDeleteAllConversationsDialog,
-                  ),
-                ]),
-                _buildSection("À propos", [
-                  _buildTile(
-                    icon: Icons.info_outline,
-                    label: "Version",
-                    trailing: "version test (1.0.0)",
-                    onTap: null,
-                  ),
-                  _buildTile(
-                    icon: Icons.language,
-                    label: "Site de la faculté",
-                    onTap: () async {
-                      final url = Uri.parse('https://www.univ-ebolowa.cm');
-                      if (await canLaunchUrl(url)) launchUrl(url);
-                    },
-                  ),
-                ]),
-                _buildSection("Supprimer mon compte", [
-                  _buildTile(
-                    icon: Icons.delete_forever_outlined,
-                    label: "Supprimer mon compte",
-                    iconColor: Colors.red,
-                    labelColor: Colors.red,
-                    trailingWidget: const Icon(
-                      Icons.chevron_right,
-                      color: Colors.red,
-                    ),
-                    onTap: _showDeleteAccountDialog,
-                  ),
-                ]),
-                const SizedBox(height: 40),
-              ],
+                  const SizedBox(width: 44),
+                ],
+              ),
             ),
+
+            const SizedBox(height: 20),
+
+            // Avatar
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.25),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.6),
+                  width: 2.5,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  _initiale,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Nom
+            Text(
+              _name,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+
+            const SizedBox(height: 3),
+
+            // Email
+            Text(
+              _email,
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.white.withOpacity(0.75),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Stats row
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 32),
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.18),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.25),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildStat(
+                      icon: Icons.calendar_today_outlined,
+                      value: _createdAt.isEmpty ? '—' : _createdAt,
+                      label: "Membre depuis",
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 36,
+                    color: Colors.white.withOpacity(0.3),
+                  ),
+                  Expanded(
+                    child: _buildStat(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      value: '$_conversationCount',
+                      label: "Conversations",
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStat({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
+    return Column(
+      children: [
+        Icon(icon, color: Colors.white.withOpacity(0.85), size: 16),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, color: Colors.white.withOpacity(0.65)),
+        ),
+      ],
     );
   }
 }
