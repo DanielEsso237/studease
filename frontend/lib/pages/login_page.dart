@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:video_player/video_player.dart';
+import 'package:lottie/lottie.dart';
 import '../config/app_config.dart';
 import '../config/app_messages.dart';
 import '../services/auth_service.dart';
@@ -24,8 +24,6 @@ class _LoginPageState extends State<LoginPage>
   late AnimationController _entryController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-
-  VideoPlayerController? _videoController;
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -62,7 +60,7 @@ class _LoginPageState extends State<LoginPage>
     _entryController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 550),
-    );
+    )..forward();
 
     _fadeAnimation = CurvedAnimation(
       parent: _entryController,
@@ -74,8 +72,6 @@ class _LoginPageState extends State<LoginPage>
           CurvedAnimation(parent: _entryController, curve: Curves.easeOutCubic),
         );
 
-    _initVideo();
-
     emailController.addListener(
       () => setState(() => _emailError = _validateEmail(emailController.text)),
     );
@@ -86,28 +82,9 @@ class _LoginPageState extends State<LoginPage>
     );
   }
 
-  Future<void> _initVideo() async {
-    final ctrl = VideoPlayerController.asset(
-      'assets/animations/animated_logo.mp4',
-    );
-    try {
-      await ctrl.initialize();
-      await ctrl.setLooping(true);
-      await ctrl.setVolume(0);
-      await ctrl.play();
-      if (mounted) {
-        setState(() => _videoController = ctrl);
-        _entryController.forward();
-      }
-    } catch (_) {
-      if (mounted) _entryController.forward();
-    }
-  }
-
   @override
   void dispose() {
     _entryController.dispose();
-    _videoController?.dispose();
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
@@ -212,7 +189,7 @@ class _LoginPageState extends State<LoginPage>
               padding: EdgeInsets.only(bottom: bottomInset),
               child: Column(
                 children: [
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: SlideTransition(
@@ -220,7 +197,7 @@ class _LoginPageState extends State<LoginPage>
                       child: _buildLogo(),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: FadeTransition(
                       opacity: _fadeAnimation,
@@ -260,41 +237,13 @@ class _LoginPageState extends State<LoginPage>
   }
 
   Widget _buildLogo() {
-    final ctrl = _videoController;
-    if (ctrl != null && ctrl.value.isInitialized) {
-      return ColorFiltered(
-        colorFilter: ColorFilter.matrix([
-          1,
-          0,
-          0,
-          0,
-          -248,
-          0,
-          1,
-          0,
-          0,
-          -248,
-          0,
-          0,
-          1,
-          0,
-          -248,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ]),
-        child: SizedBox(
-          width: 140,
-          child: AspectRatio(
-            aspectRatio: ctrl.value.aspectRatio,
-            child: VideoPlayer(ctrl),
-          ),
-        ),
-      );
-    }
-    return const SizedBox(height: 90);
+    return Lottie.asset(
+      'assets/animations/animated_logo.json',
+      width: 240,
+      height: 240,
+      fit: BoxFit.contain,
+      repeat: true,
+    );
   }
 
   Widget _buildCard() {
@@ -502,7 +451,6 @@ class _BackgroundBlobs extends StatelessWidget {
 class _Blob extends StatelessWidget {
   final double diameter;
   final Color color;
-
   const _Blob({required this.diameter, required this.color});
 
   @override

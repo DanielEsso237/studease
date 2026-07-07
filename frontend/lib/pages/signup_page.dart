@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:video_player/video_player.dart';
+import 'package:lottie/lottie.dart';
 import '../config/app_config.dart';
 import '../config/app_messages.dart';
 import '../services/auth_service.dart';
@@ -24,8 +24,6 @@ class _SignupPageState extends State<SignupPage>
   late AnimationController _entryController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-
-  VideoPlayerController? _videoController;
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
@@ -78,21 +76,17 @@ class _SignupPageState extends State<SignupPage>
     _entryController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 550),
-    );
+    )..forward();
 
     _fadeAnimation = CurvedAnimation(
       parent: _entryController,
       curve: Curves.easeOut,
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _entryController, curve: Curves.easeOutCubic),
-    );
-
-    _initVideo();
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero).animate(
+          CurvedAnimation(parent: _entryController, curve: Curves.easeOutCubic),
+        );
 
     nameController.addListener(
       () => setState(() => _nameError = _validateName(nameController.text)),
@@ -115,28 +109,9 @@ class _SignupPageState extends State<SignupPage>
     );
   }
 
-  Future<void> _initVideo() async {
-    final ctrl = VideoPlayerController.asset(
-      'assets/animations/animated_logo.mp4',
-    );
-    try {
-      await ctrl.initialize();
-      await ctrl.setLooping(true);
-      await ctrl.setVolume(0);
-      await ctrl.play();
-      if (mounted) {
-        setState(() => _videoController = ctrl);
-        _entryController.forward();
-      }
-    } catch (_) {
-      if (mounted) _entryController.forward();
-    }
-  }
-
   @override
   void dispose() {
     _entryController.dispose();
-    _videoController?.dispose();
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
@@ -213,15 +188,21 @@ class _SignupPageState extends State<SignupPage>
               padding: EdgeInsets.only(bottom: bottomInset),
               child: Column(
                 children: [
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: SlideTransition(
                       position: _slideAnimation,
-                      child: _buildLogo(),
+                      child: Lottie.asset(
+                        'assets/animations/animated_logo.json',
+                        width: 210,
+                        height: 210,
+                        fit: BoxFit.contain,
+                        repeat: true,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: FadeTransition(
                       opacity: _fadeAnimation,
@@ -256,28 +237,6 @@ class _SignupPageState extends State<SignupPage>
         ],
       ),
     );
-  }
-
-  Widget _buildLogo() {
-    final ctrl = _videoController;
-    if (ctrl != null && ctrl.value.isInitialized) {
-      return ColorFiltered(
-        colorFilter: ColorFilter.matrix([
-          1, 0, 0, 0, -248,
-          0, 1, 0, 0, -248,
-          0, 0, 1, 0, -248,
-          0, 0, 0, 1, 0,
-        ]),
-        child: SizedBox(
-          width: 130,
-          child: AspectRatio(
-            aspectRatio: ctrl.value.aspectRatio,
-            child: VideoPlayer(ctrl),
-          ),
-        ),
-      );
-    }
-    return const SizedBox(height: 80);
   }
 
   Widget _buildCard() {
@@ -318,10 +277,7 @@ class _SignupPageState extends State<SignupPage>
                 const SizedBox(height: 6),
                 Text(
                   "Rejoins l'assistant de ta faculté",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade500,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 4),
@@ -335,10 +291,7 @@ class _SignupPageState extends State<SignupPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  NameField(
-                    controller: nameController,
-                    errorText: _nameError,
-                  ),
+                  NameField(controller: nameController, errorText: _nameError),
                   const SizedBox(height: 14),
                   EmailField(
                     controller: emailController,
@@ -372,9 +325,7 @@ class _SignupPageState extends State<SignupPage>
                       ),
                     )
                   else
-                    SignupButton(
-                      onPressed: isFormValid ? _signup : null,
-                    ),
+                    SignupButton(onPressed: isFormValid ? _signup : null),
                   const SizedBox(height: 20),
                   Row(
                     children: [
@@ -482,7 +433,6 @@ class _BackgroundBlobs extends StatelessWidget {
 class _Blob extends StatelessWidget {
   final double diameter;
   final Color color;
-
   const _Blob({required this.diameter, required this.color});
 
   @override
@@ -490,10 +440,7 @@ class _Blob extends StatelessWidget {
     return Container(
       width: diameter,
       height: diameter,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
   }
 }

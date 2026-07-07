@@ -34,7 +34,10 @@ class QuestionSuggestions extends StatelessWidget {
       'icon': Icons.schedule_outlined,
       'label': 'Quand commencent les cours ce semestre ?',
     },
-    {'icon': Icons.info_outline, 'label': 'Comment contacter le secrétariat ?'},
+    {
+      'icon': Icons.info_outline,
+      'label': 'Comment contacter le secrétariat ?',
+    },
   ];
 
   @override
@@ -47,15 +50,15 @@ class QuestionSuggestions extends StatelessWidget {
           child: Text(
             "Questions fréquentes",
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade500,
-              letterSpacing: 0.3,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.grey.shade400,
+              letterSpacing: 0.6,
             ),
           ),
         ),
         SizedBox(
-          height: 42,
+          height: 40,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -105,38 +108,35 @@ class _SuggestionChipState extends State<_SuggestionChip> {
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 0),
         decoration: BoxDecoration(
-          color: _pressed ? Colors.blue.shade50 : Colors.white,
+          color: _pressed ? const Color(0xFFDDE8FF) : const Color(0xFFEDF2FF),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: _pressed ? Colors.blue.shade300 : Colors.grey.shade300,
-            width: 1.2,
+            color: _pressed
+                ? const Color(0xFF1a6fff)
+                : const Color(0xFFC7D8FF),
+            width: 1.3,
           ),
-          boxShadow: _pressed
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               widget.icon,
-              size: 15,
-              color: _pressed ? Colors.blue.shade600 : Colors.grey.shade600,
+              size: 14,
+              color: _pressed
+                  ? const Color(0xFF0d47d9)
+                  : const Color(0xFF1a6fff),
             ),
             const SizedBox(width: 6),
             Text(
               widget.label,
               style: TextStyle(
-                fontSize: 13,
-                color: _pressed ? Colors.blue.shade700 : Colors.grey.shade700,
+                fontSize: 12.5,
+                color: _pressed
+                    ? const Color(0xFF0d47d9)
+                    : const Color(0xFF1a6fff),
                 fontWeight: FontWeight.w500,
               ),
             ),
